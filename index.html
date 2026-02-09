@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratório BIOH — Hidrolândia, GO</title>
+    <meta name="description" content="Laboratório Bioh, Hidrolândia, GO. Resultados de exames online, atendimento de segunda a sábado. Convênio particular.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+        :root {
+            --void: #06060b;
+            --surface: #0c0c14;
+            --surface-2: #12121c;
+            --surface-3: #181824;
+            --wine: #8B2252;
+            --wine-bright: #C2185B;
+            --wine-neon: #FF4081;
+            --wine-glow: rgba(194,24,91,0.4);
+            --wine-subtle: rgba(139,34,82,0.08);
+            --cream: #F5F0EB;
+            --cream-dim: #B8B0A8;
+            --muted: #6a6580;
+            --glass: rgba(255,255,255,0.03);
+            --glass-border: rgba(255,255,255,0.06);
+            --radius: 20px;
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--void);
+            color: var(--cream);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--wine); border-radius: 4px; }
+
+        /* ══════════════════════════════════════════
+           LOADER — Logo grande, centro, neon glass
+        ══════════════════════════════════════════ */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--void);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-logo-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Neon glass circle behind logo */
+        .loader-glass {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            background: rgba(139, 34, 82, 0.06);
+            border: 1px solid rgba(194, 24, 91, 0.15);
+            border-radius: 50%;
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            box-shadow:
+                0 0 80px rgba(194,24,91,0.15),
+                0 0 160px rgba(194,24,91,0.05),
+                inset 0 0 60px rgba(194,24,91,0.03);
+            animation: glassBreath 3s ease-in-out infinite;
+        }
+
+        .loader-glass::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0%, var(--wine-bright) 25%, transparent 50%, var(--wine-neon) 75%, transparent 100%);
+            opacity: 0.15;
+            animation: neonSpin 6s linear infinite;
+        }
+
+        @keyframes glassBreath {
+            0%,100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.03); opacity: 1; }
+        }
+
+        @keyframes neonSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        #loader-logo {
+            width: 220px;
+            height: auto;
+            position: relative;
+            z-index: 2;
+            filter: drop-shadow(0 0 30px rgba(194,24,91,0.5)) drop-shadow(0 0 60px rgba(194,24,91,0.2));
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .loader-line {
+            margin-top: 48px;
+            width: 80px;
+            height: 2px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loader-line-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--wine), var(--wine-neon));
+            border-radius: 2px;
+            animation: fillLine 1.6s ease-in-out forwards;
+            box-shadow: 0 0 12px var(--wine-glow);
+        }
+
+        @keyframes fillLine {
+            to { width: 100%; }
+        }
+
+        /* Loader exit */
+        #loader.exit .loader-glass {
+            transition: transform 0.6s var(--ease), opacity 0.4s ease;
+            transform: scale(0.3);
+            opacity: 0;
+        }
+
+        #loader.exit #loader-logo {
+            animation: none;
+        }
+
+        #loader.exit .loader-line {
+            transition: opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        #loader.exit {
+            transition: opacity 0.5s ease 0.5s;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ══════════════════════════════════════════
+           NAVBAR
+        ══════════════════════════════════════════ */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 5000;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 clamp(16px, 4vw, 60px);
+            background: rgba(6, 6, 11, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            transform: translateY(-100%);
+            opacity: 0;
+            transition: transform 0.7s var(--ease), opacity 0.5s ease, background 0.3s ease;
+        }
+
+        .nav.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-logo img {
+            height: 48px;
+            width: auto;
+            opacity: 0;
+            transform: translateX(-20px) scale(0.8);
+            transition: all 0.6s var(--ease) 0.3s;
+        }
+
+        .nav.show .nav-logo img {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: var(--cream-dim);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            transition: color 0.3s ease;
+        }
+
+        .nav-menu a:hover { color: var(--cream); }
+
+        .nav-cta-btn {
+            padding: 8px 22px;
+            background: var(--wine);
+            color: var(--cream) !important;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(139,34,82,0.3);
+        }
+
+        .nav-cta-btn:hover {
+            background: var(--wine-bright);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 28px rgba(194,24,91,0.4);
+        }
+
+        /* Hamburger */
+        .burger {
+            display: none;
+            cursor: pointer;
+            width: 28px;
+            height: 20px;
+            position: relative;
+            z-index: 5001;
+        }
+
+        .burger span {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--cream);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .burger span:nth-child(1) { top: 0; }
+        .burger span:nth-child(2) { top: 9px; }
+        .burger span:nth-child(3) { top: 18px; }
+
+        .burger.active span:nth-child(1) { top: 9px; transform: rotate(45deg); }
+        .burger.active span:nth-child(2) { opacity: 0; }
+        .burger.active span:nth-child(3) { top: 9px; transform: rotate(-45deg); }
+
+        /* ══════════════════════════════════════════
+           HERO
+        ══════════════════════════════════════════ */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: var(--void);
+            overflow: hidden;
+        }
+
+        .hero-bg .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+        }
+
+        .hero-bg .orb-1 {
+            width: 600px;
+            height: 600px;
+            top: -20%;
+            right: -10%;
+            background: radial-gradient(circle, rgba(139,34,82,0.4) 0%, transparent 70%);
+            animation: orbDrift1 12s ease-in-out infinite alternate;
+        }
+
+        .hero-bg .orb-2 {
+            width: 500px;
+            height: 500px;
+            bottom: -15%;
+            left: -8%;
+            background: radial-gradient(circle, rgba(194,24,91,0.2) 0%, transparent 70%);
+            animation: orbDrift2 15s ease-in-out infinite alternate;
+        }
+
+        .hero-bg .orb-3 {
+            width: 300px;
+            height: 300px;
+            top: 40%;
+            left: 50%;
+            background: radial-gradient(circle, rgba(255,64,129,0.08) 0%, transparent 70%);
+            animation: orbDrift3 10s ease-in-out infinite alternate;
+        }
+
+        /* Animated grid lines */
+        .hero-bg .grid-lines {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(194,24,91,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(194,24,91,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, black 20%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, black 20%, transparent 100%);
+        }
+
+        /* Noise texture */
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        @keyframes orbDrift1 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-60px, 40px) scale(1.15); }
+        }
+
+        @keyframes orbDrift2 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, -30px) scale(1.1); }
+        }
+
+        @keyframes orbDrift3 {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+            100% { transform: translate(-40px, 20px) scale(1.2); opacity: 0.8; }
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            padding: 140px clamp(20px, 6vw, 100px) 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero-big-logo {
+            width: clamp(320px, 50vw, 580px);
+            height: auto;
+            margin-bottom: 36px;
+            filter: drop-shadow(0 0 60px rgba(194,24,91,0.4)) drop-shadow(0 0 120px rgba(194,24,91,0.15));
+            animation: heroLogoGlow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes heroLogoGlow {
+            0% { filter: drop-shadow(0 0 40px rgba(194,24,91,0.3)) drop-shadow(0 0 80px rgba(194,24,91,0.1)); }
+            100% { filter: drop-shadow(0 0 70px rgba(194,24,91,0.5)) drop-shadow(0 0 140px rgba(194,24,91,0.2)); }
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border: 1px solid rgba(194,24,91,0.3);
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--wine-neon);
+            margin-bottom: 28px;
+            background: rgba(194,24,91,0.06);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-tag .dot {
+            width: 6px;
+            height: 6px;
+            background: #4ADE80;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(74,222,128,0.6);
+            animation: dotBeat 2s ease-in-out infinite;
+        }
+
+        @keyframes dotBeat {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+            font-weight: 500;
+            line-height: 1.5;
+            letter-spacing: 0.04em;
+            margin-bottom: 24px;
+            color: var(--cream-dim);
+            max-width: 560px;
+        }
+
+        .hero h1 em {
+            font-style: normal;
+            color: var(--wine-neon);
+            text-shadow: 0 0 40px rgba(255,64,129,0.3);
+            font-weight: 700;
+        }
+
+        .hero-sub {
+            font-size: clamp(0.82rem, 1.2vw, 0.92rem);
+            color: var(--muted);
+            line-height: 1.7;
+            max-width: 400px;
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.35s var(--ease);
+        }
+
+        .btn-wine {
+            background: var(--wine);
+            color: var(--cream);
+            box-shadow: 0 6px 30px rgba(139,34,82,0.35);
+        }
+
+        .btn-wine:hover {
+            background: var(--wine-bright);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(194,24,91,0.45);
+        }
+
+        .btn-glass {
+            background: rgba(255,255,255,0.04);
+            color: var(--cream);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-glass:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(194,24,91,0.3);
+            transform: translateY(-2px);
+        }
+
+        /* ══════════════════════════════════════════
+           SEDE / FACHADA SHOWCASE
+        ══════════════════════════════════════════ */
+        .sede-section {
+            position: relative;
+            width: 100%;
+            height: clamp(220px, 40vw, 380px);
+            overflow: hidden;
+        }
+
+        .sede-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 40%;
+            filter: brightness(0.4) saturate(0.7);
+            transition: filter 0.6s ease;
+        }
+
+        .sede-section:hover img {
+            filter: brightness(0.5) saturate(0.85);
+        }
+
+        .sede-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, var(--void) 0%, transparent 30%, transparent 60%, var(--void) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .sede-overlay h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .sede-overlay p {
+            font-size: clamp(0.78rem, 1.2vw, 0.9rem);
+            color: var(--cream-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sede-overlay p svg {
+            flex-shrink: 0;
+            color: var(--wine-neon);
+        }
+
+        /* ══════════════════════════════════════════
+           MARQUEE STRIP
+        ══════════════════════════════════════════ */
+        .marquee-strip {
+            overflow: hidden;
+            background: var(--surface);
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 18px 0;
+        }
+
+        .marquee-track {
+            display: flex;
+            gap: 64px;
+            animation: marquee 30s linear infinite;
+            width: max-content;
+        }
+
+        .marquee-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            white-space: nowrap;
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .marquee-item svg { flex-shrink: 0; color: var(--wine); }
+
+        @keyframes marquee {
+            to { transform: translateX(-50%); }
+        }
+
+        /* ══════════════════════════════════════════
+           SECTIONS
+        ══════════════════════════════════════════ */
+        .section {
+            padding: clamp(60px, 10vw, 120px) clamp(16px, 5vw, 80px);
+        }
+
+        .section-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--wine-neon);
+            margin-bottom: 12px;
+        }
+
+        .section-head {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.8rem, 3.8vw, 2.8rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .section-desc {
+            color: var(--cream-dim);
+            font-size: 1rem;
+            max-width: 480px;
+            line-height: 1.7;
+            margin-bottom: 48px;
+        }
+
+        /* ══════════════════════════════════════════
+           BENTO GRID — Services
+        ══════════════════════════════════════════ */
+        .bento {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: minmax(200px, auto);
+            gap: 16px;
+            max-width: 1100px;
+        }
+
+        .bento-card {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s var(--ease);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .bento-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--wine-bright), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .bento-card:hover {
+            border-color: rgba(194,24,91,0.2);
+            transform: translateY(-3px);
+            background: var(--surface-2);
+        }
+
+        .bento-card:hover::before { opacity: 1; }
+
+        .bento-card.span-2 { grid-column: span 2; }
+
+        .bento-card.card-photo {
+            padding: 0;
+            overflow: hidden;
+            min-height: 240px;
+        }
+
+        .bento-card.card-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.5) saturate(0.6);
+            transition: all 0.6s var(--ease);
+        }
+
+        .bento-card.card-photo:hover img {
+            filter: brightness(0.6) saturate(0.8);
+            transform: scale(1.04);
+        }
+
+        .bento-card.card-photo .card-photo-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 28px;
+            background: linear-gradient(transparent, rgba(6,6,11,0.9));
+        }
+
+        .bento-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(194,24,91,0.08);
+            border: 1px solid rgba(194,24,91,0.15);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: var(--wine-neon);
+            transition: all 0.3s ease;
+        }
+
+        .bento-card:hover .bento-icon {
+            background: var(--wine);
+            border-color: var(--wine);
+            box-shadow: 0 4px 20px rgba(139,34,82,0.4);
+            color: var(--cream);
+        }
+
+        .bento-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .bento-card p {
+            font-size: 0.88rem;
+            color: var(--cream-dim);
+            line-height: 1.6;
+        }
+
+        /* ══════════════════════════════════════════
+           RESULTS SECTION
+        ══════════════════════════════════════════ */
+        #resultados { background: var(--surface); }
+
+        .results-wrap {
+            max-width: 540px;
+            margin: 0 auto;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .results-content { display: flex; flex-direction: column; align-items: center; }
+        .results-content .section-tag { margin-bottom: 8px; }
+        .results-content .section-head { margin-bottom: 12px; font-size: clamp(1.5rem, 2.5vw, 2rem); }
+        .results-content .section-desc { margin-bottom: 28px; text-align: center; }
+
+        .results-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-wrap { position: relative; }
+
+        .input-wrap svg {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        .results-form input {
+            width: 100%;
+            padding: 14px 16px 14px 46px;
+            background: var(--surface-2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--cream);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .results-form input::placeholder { color: var(--muted); }
+
+        .results-form input:focus {
+            border-color: var(--wine);
+            box-shadow: 0 0 0 3px rgba(139,34,82,0.15);
+        }
+
+        .results-form .btn-wine {
+            width: 100%;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        /* ══════════════════════════════════════════
+           CONTACT SECTION
+        ══════════════════════════════════════════ */
+        #contato { background: var(--void); }
+
+        .contact-layout {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        .contact-info-block h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .contact-info-block > p {
+            color: var(--cream-dim);
+            font-size: 0.92rem;
+            line-height: 1.7;
+            margin-bottom: 36px;
+        }
+
+        .contact-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .contact-row-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(194,24,91,0.08);
+            border: 1px solid rgba(194,24,91,0.15);
+            border-radius: 12px;
+            color: var(--wine-neon);
+            flex-shrink: 0;
+        }
+
+        .contact-row-text strong {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .contact-row-text span {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .contact-form-card {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 36px;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .contact-form .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--cream-dim);
+            margin-bottom: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        .field input,
+        .field textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--surface-2);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--cream);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .field input:focus,
+        .field textarea:focus {
+            border-color: var(--wine);
+            box-shadow: 0 0 0 3px rgba(139,34,82,0.12);
+        }
+
+        .field textarea { min-height: 100px; resize: vertical; }
+
+        .contact-form .btn-wine {
+            width: 100%;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        /* ══════════════════════════════════════════
+           FOOTER
+        ══════════════════════════════════════════ */
+        .footer {
+            border-top: 1px solid var(--glass-border);
+            padding: 40px clamp(16px, 5vw, 80px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: var(--surface);
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .footer-left img { height: 22px; opacity: 0.6; }
+        .footer p { font-size: 0.78rem; color: var(--muted); }
+
+        .footer-links { display: flex; gap: 24px; }
+
+        .footer-links a {
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover { color: var(--cream); }
+
+        /* ══════════════════════════════════════════
+           WHATSAPP
+        ══════════════════════════════════════════ */
+        .wa {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-decoration: none;
+            z-index: 8000;
+            box-shadow: 0 6px 24px rgba(37,211,102,0.3);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: scale(0) translateY(20px);
+        }
+
+        .wa.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .wa:hover {
+            transform: scale(1.1) translateY(-2px);
+            box-shadow: 0 10px 36px rgba(37,211,102,0.4);
+        }
+
+        /* ══════════════════════════════════════════
+           REVEAL SYSTEM
+        ══════════════════════════════════════════ */
+        [data-reveal] {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+        }
+
+        [data-reveal].in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        [data-reveal="left"] { transform: translateX(-50px); }
+        [data-reveal="left"].in { transform: translateX(0); }
+
+        [data-reveal="right"] { transform: translateX(50px); }
+        [data-reveal="right"].in { transform: translateX(0); }
+
+        [data-reveal="scale"] { transform: scale(0.92); }
+        [data-reveal="scale"].in { transform: scale(1); }
+
+        [data-delay="1"] { transition-delay: 0.08s; }
+        [data-delay="2"] { transition-delay: 0.16s; }
+        [data-delay="3"] { transition-delay: 0.24s; }
+        [data-delay="4"] { transition-delay: 0.32s; }
+        [data-delay="5"] { transition-delay: 0.40s; }
+
+        /* ══════════════════════════════════════════
+           CURSOR GLOW (desktop)
+        ══════════════════════════════════════════ */
+        .cursor-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(194,24,91,0.06) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        /* ══════════════════════════════════════════
+           RESPONSIVE
+        ══════════════════════════════════════════ */
+        @media (max-width: 900px) {
+            .bento { grid-template-columns: 1fr 1fr; }
+            .bento-card.span-2 { grid-column: span 2; }
+            .results-wrap { max-width: 100%; }
+            .contact-layout { grid-template-columns: 1fr; gap: 32px; }
+        }
+
+        @media (max-width: 640px) {
+            .burger { display: block; }
+
+            .nav-menu {
+                position: fixed;
+                inset: 0;
+                background: rgba(6,6,11,0.97);
+                backdrop-filter: blur(30px);
+                -webkit-backdrop-filter: blur(30px);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 28px;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.4s ease;
+            }
+
+            .nav-menu.open { opacity: 1; pointer-events: all; }
+            .nav-menu a { font-size: 1.3rem; font-weight: 600; }
+
+            .bento { grid-template-columns: 1fr; }
+            .bento-card.span-2 { grid-column: span 1; }
+
+            .hero-btns { flex-direction: column; }
+            .btn { width: 100%; justify-content: center; }
+
+            .contact-form .form-row { grid-template-columns: 1fr; }
+
+            .loader-glass { width: 240px; height: 240px; }
+            #loader-logo { width: 150px; }
+
+            .hero-big-logo { width: clamp(240px, 70vw, 360px); }
+
+            .footer { flex-direction: column; text-align: center; }
+            .footer-left { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- CURSOR GLOW -->
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- LOADER                                            -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="loader">
+    <div class="loader-logo-wrap">
+        <div class="loader-glass"></div>
+        <img id="loader-logo" src="bioh novo.png" alt="BIOH">
+    </div>
+    <div class="loader-line">
+        <div class="loader-line-fill"></div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- NAVBAR                                            -->
+<!-- ═══════════════════════════════════════════════════ -->
+<nav class="nav" id="nav">
+    <a href="#" class="nav-logo">
+        <img src="bioh novo.png" alt="BIOH">
+    </a>
+    <ul class="nav-menu" id="navMenu">
+        <li><a href="#servicos">Serviços</a></li>
+        <li><a href="#resultados">Resultados</a></li>
+        <li><a href="#contato">Contato</a></li>
+        <li><a href="#contato" class="nav-cta-btn">Agendar</a></li>
+    </ul>
+    <div class="burger" id="burger">
+        <span></span><span></span><span></span>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- HERO                                              -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="hero">
+    <div class="hero-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="grid-lines"></div>
+    </div>
+    <div class="hero-inner">
+        <img src="bioh novo.png" alt="BIOH" class="hero-big-logo" data-reveal="scale" data-delay="1">
+        <h1 data-reveal data-delay="2">Laboratório de análises clínicas em <em>Hidrolândia, GO</em></h1>
+        <p class="hero-sub" data-reveal data-delay="3">Seg a Sex 06h–18h · Sáb 06h–12h</p>
+        <div class="hero-tag" data-reveal data-delay="3">
+            <span class="dot"></span>
+            Convênio Particular
+        </div>
+        <div class="hero-btns" data-reveal data-delay="4">
+            <a href="#contato" class="btn btn-wine">
+                <span>Fale Conosco</span>
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a href="#resultados" class="btn btn-glass">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Ver Resultados</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SEDE / FACHADA                                    -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="sede-section" data-reveal>
+    <img src="faixada.jpg" alt="Laboratório Bioh - Hidrolândia, GO" loading="lazy">
+    <div class="sede-overlay">
+        <h3>Nossa Sede</h3>
+        <p>
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Rua Apolônia Cândida de Jesus, Q. 14, Lt. 01 — Hidrolândia, GO
+        </p>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- MARQUEE STRIP                                     -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="marquee-strip">
+    <div class="marquee-track">
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Criptografia AES-256</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Disponível 24 horas</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Resultados Online</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>LGPD Compliance</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>Equipe Especializada</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Telemedicina</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Criptografia AES-256</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Disponível 24 horas</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Resultados Online</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>LGPD Compliance</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>Equipe Especializada</div>
+        <div class="marquee-item"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Telemedicina</div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SERVICES — BENTO GRID                             -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="section" id="servicos">
+    <div class="section-tag" data-reveal>Serviços</div>
+    <h2 class="section-head" data-reveal data-delay="1">O que oferecemos</h2>
+    <p class="section-desc" data-reveal data-delay="2">Tecnologia médica integrada para você ter controle total da sua saúde.</p>
+
+    <div class="bento">
+        <div class="bento-card span-2" data-reveal="scale" data-delay="1">
+            <div class="bento-icon">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 10h2m2 0h2m2 0h2"/></svg>
+            </div>
+            <h3>Telemedicina 24h</h3>
+            <p>Consultas por vídeo com especialistas a qualquer hora. Atendimento rápido, seguro e sem deslocamento.</p>
+        </div>
+
+        <div class="bento-card" data-reveal="scale" data-delay="2">
+            <div class="bento-icon">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h3>Resultados</h3>
+            <p>Exames e laudos disponíveis na plataforma com acesso seguro.</p>
+        </div>
+
+        <div class="bento-card card-photo" data-reveal="scale" data-delay="3">
+            <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=600&q=80" alt="Médico analisando resultado de exame" loading="lazy">
+            <div class="card-photo-overlay">
+                <h3>Exames Laboratoriais</h3>
+                <p>Coleta e análise com precisão certificada.</p>
+            </div>
+        </div>
+
+        <div class="bento-card" data-reveal="scale" data-delay="1">
+            <div class="bento-icon">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Segurança Total</h3>
+            <p>LGPD, criptografia de ponta, autenticação em dois fatores.</p>
+        </div>
+
+        <div class="bento-card card-photo span-2" data-reveal="scale" data-delay="2">
+            <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=800&q=80" alt="Equipamento laboratorial moderno" loading="lazy">
+            <div class="card-photo-overlay">
+                <h3>Tecnologia de Ponta</h3>
+                <p>Equipamentos modernos para resultados precisos e confiáveis</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- RESULTS                                           -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="section" id="resultados">
+    <div class="results-wrap">
+        <div class="results-content" data-reveal>
+            <div class="section-tag">Resultados</div>
+            <h2 class="section-head">Acesse seus exames</h2>
+            <p class="section-desc">Visualize resultados e laudos médicos diretamente na plataforma segura.</p>
+            <a href="https://worklabweb.com.br/frame.php?Cliente=375" target="_blank" class="btn btn-wine" style="width:100%;justify-content:center;max-width:360px;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Ver Resultados</span>
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- CONTACT                                           -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="section" id="contato">
+    <div class="section-tag" data-reveal>Contato</div>
+    <h2 class="section-head" data-reveal data-delay="1">Fale conosco</h2>
+    <p class="section-desc" data-reveal data-delay="2">Agende exames, tire dúvidas ou solicite informações.</p>
+
+    <div class="contact-layout">
+        <div class="contact-info-block" data-reveal="left">
+            <h3>Laboratório Bioh</h3>
+            <p>Seja bem-vindo ao Laboratório Bioh em Hidrolândia, GO. Atendemos convênio particular com excelência em análises clínicas.</p>
+
+            <div class="contact-row">
+                <div class="contact-row-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+                </div>
+                <div class="contact-row-text">
+                    <strong>Telefone</strong>
+                    <span>(62) 3553-2742</span>
+                </div>
+            </div>
+
+            <div class="contact-row">
+                <div class="contact-row-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <div class="contact-row-text">
+                    <strong>E-mail</strong>
+                    <span>biohsaude@gmail.com</span>
+                </div>
+            </div>
+
+            <div class="contact-row">
+                <div class="contact-row-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                </div>
+                <div class="contact-row-text">
+                    <strong>Horário</strong>
+                    <span>Seg a Sex: 06:00–18:00 · Sáb: 06:00–12:00</span>
+                </div>
+            </div>
+
+            <div class="contact-row">
+                <div class="contact-row-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div class="contact-row-text">
+                    <strong>Endereço</strong>
+                    <span>Rua Apolônia Cândida de Jesus, Q. 14, Lt. 01<br>Hidrolândia, GO — CEP: 75340-000</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="contact-form-card" data-reveal="right">
+            <form class="contact-form" onsubmit="event.preventDefault(); this.reset(); alert('Mensagem enviada com sucesso!');">
+                <div class="form-row">
+                    <div class="field">
+                        <label>Nome</label>
+                        <input type="text" placeholder="Seu nome" required>
+                    </div>
+                    <div class="field">
+                        <label>Telefone</label>
+                        <input type="tel" placeholder="(XX) XXXXX-XXXX">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>E-mail</label>
+                    <input type="email" placeholder="seu@email.com" required>
+                </div>
+                <div class="field">
+                    <label>Mensagem</label>
+                    <textarea placeholder="Como podemos ajudar?"></textarea>
+                </div>
+                <button type="submit" class="btn btn-wine">
+                    <span>Enviar</span>
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- FOOTER                                            -->
+<!-- ═══════════════════════════════════════════════════ -->
+<footer class="footer">
+    <div class="footer-left">
+        <img src="bioh novo.png" alt="BIOH">
+        <p>&copy; 2026 Laboratório Bioh — Hidrolândia, GO. Todos os direitos reservados.</p>
+    </div>
+    <div class="footer-links">
+        <a href="#">Privacidade</a>
+        <a href="#">Termos</a>
+        <a href="#">LGPD</a>
+    </div>
+</footer>
+
+<!-- WHATSAPP -->
+<a href="https://wa.me/556235532742" target="_blank" class="wa" id="wa" title="WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT                                        -->
+<!-- ═══════════════════════════════════════════════════ -->
+<script>
+(function() {
+    var loader = document.getElementById('loader');
+    var loaderLogo = document.getElementById('loader-logo');
+    var nav = document.getElementById('nav');
+    var navLogoImg = document.querySelector('.nav-logo img');
+    var wa = document.getElementById('wa');
+
+    // Block scroll during loading
+    document.body.style.overflow = 'hidden';
+
+    // After load bar fills (~1.6s), animate logo to navbar
+    setTimeout(function() {
+        // Compute flight path
+        var dest = navLogoImg.getBoundingClientRect();
+        var src = loaderLogo.getBoundingClientRect();
+
+        var dx = (dest.left + dest.width / 2) - (src.left + src.width / 2);
+        var dy = (dest.top + dest.height / 2) - (src.top + src.height / 2);
+        var scale = dest.height / src.height;
+
+        // Fly the logo to navbar
+        loaderLogo.style.animation = 'none';
+        loaderLogo.style.transition = 'transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease';
+        loaderLogo.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')';
+        loaderLogo.style.filter = 'drop-shadow(0 0 0 transparent)';
+
+        // Exit glass / line
+        loader.classList.add('exit');
+
+        // Show navbar
+        setTimeout(function() {
+            nav.classList.add('show');
+            document.body.style.overflow = '';
+
+            // Trigger hero reveals staggered
+            var heroEls = document.querySelectorAll('.hero [data-reveal]');
+            for (var i = 0; i < heroEls.length; i++) {
+                (function(el, idx) {
+                    setTimeout(function() { el.classList.add('in'); }, idx * 120);
+                })(heroEls[i], i);
+            }
+
+            // WhatsApp
+            setTimeout(function() { wa.classList.add('show'); }, 700);
+        }, 500);
+
+        // Remove loader from DOM
+        setTimeout(function() { loader.remove(); }, 1400);
+    }, 1900);
+
+    // ── Scroll reveal observer ──
+    var revObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (e.isIntersecting) {
+                e.target.classList.add('in');
+                revObs.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    var revealEls = document.querySelectorAll('[data-reveal]');
+    for (var r = 0; r < revealEls.length; r++) {
+        if (!revealEls[r].closest('.hero')) {
+            revObs.observe(revealEls[r]);
+        }
+    }
+
+    // ── Burger menu ──
+    var burger = document.getElementById('burger');
+    var navMenu = document.getElementById('navMenu');
+
+    burger.addEventListener('click', function() {
+        burger.classList.toggle('active');
+        navMenu.classList.toggle('open');
+    });
+
+    var menuLinks = navMenu.querySelectorAll('a');
+    for (var m = 0; m < menuLinks.length; m++) {
+        menuLinks[m].addEventListener('click', function() {
+            burger.classList.remove('active');
+            navMenu.classList.remove('open');
+        });
+    }
+
+    // ── Smooth scroll ──
+    var anchors = document.querySelectorAll('a[href^="#"]');
+    for (var a = 0; a < anchors.length; a++) {
+        anchors[a].addEventListener('click', function(e) {
+            e.preventDefault();
+            var target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                window.scrollTo({
+                    top: target.getBoundingClientRect().top + window.scrollY - 72,
+                    behavior: 'smooth'
+                });
+            }
+        });
+    }
+
+    // ── Cursor glow (desktop) ──
+    var glow = document.getElementById('cursorGlow');
+    if (window.matchMedia('(pointer: fine)').matches) {
+        var mx = -500, my = -500;
+        document.addEventListener('mousemove', function(e) {
+            mx = e.clientX;
+            my = e.clientY;
+        });
+        (function tick() {
+            glow.style.left = mx + 'px';
+            glow.style.top = my + 'px';
+            glow.style.opacity = '1';
+            requestAnimationFrame(tick);
+        })();
+    }
+
+    // ── Navbar bg on scroll ──
+    window.addEventListener('scroll', function() {
+        nav.style.background = window.scrollY > 60
+            ? 'rgba(6,6,11,0.88)'
+            : 'rgba(6,6,11,0.5)';
+    });
+})();
+</script>
+</body>
+</html>
